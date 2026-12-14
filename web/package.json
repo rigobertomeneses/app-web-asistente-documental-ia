@@ -1,0 +1,35 @@
+{
+  "name": "asistente-documental-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint src",
+    "typecheck": "vue-tsc -b",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run test && vite build"
+  },
+  "dependencies": {
+    "pinia": "^4.1.0",
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.5.0",
+    "vue-router": "^5.7.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "@vue/tsconfig": "^0.9.1",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.97.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1"
+  }
+}
