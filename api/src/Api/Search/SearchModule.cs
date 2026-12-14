@@ -3,7 +3,7 @@ using Asistente.Api.UseCases;
 
 namespace Asistente.Api.Search;
 
-/// <summary>Search and ingestion (task T5): BM25 retriever, inverted index, ingest use case and its background queue.</summary>
+/// <summary>Search and ingestion: BM25 retriever, inverted index, ingest use case and its background queue.</summary>
 public static class SearchModule
 {
     public static IServiceCollection AddSearch(this IServiceCollection services, IConfiguration configuration)

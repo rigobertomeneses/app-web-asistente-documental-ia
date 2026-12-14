@@ -43,7 +43,7 @@ person paying for the key decides. Prices change over time and must not require 
   Prices for the 1-hour cache, fast mode, batch discounts or other platforms (Bedrock, Vertex) are not modelled.
 - **Verified (2026-12-14, fake provider):** the priced recorder replaces the provisional one, every answer stores one
   `usage_records` row with cost `0`, and recording the same message twice keeps the first row. The arithmetic for the
-  default model (input, output, cache read and write) is covered by unit tests that are written but have not run yet.
+  default model (input, output, cache read and write) is covered by unit tests that ran in the final suite run.
 
 ## Alternatives considered
 

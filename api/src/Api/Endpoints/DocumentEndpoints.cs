@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Asistente.Api.Endpoints;
 
-/// <summary>Documents and chunks (docs/api.md, task T5). Reading is for any signed-in user; upload and delete for owners.</summary>
+/// <summary>Documents and chunks (docs/api.md). Reading is for any signed-in user; upload and delete for owners.</summary>
 public static class DocumentEndpoints
 {
     private const int MaxPageSize = 100;

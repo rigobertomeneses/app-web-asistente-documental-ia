@@ -13,7 +13,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Asistente.Api.Ai;
 
-/// <summary>Answering (T7): the model provider, the prompt, conversations, the ask use case and its rate limit.</summary>
+/// <summary>Answering: the model provider, the prompt, conversations, the ask use case and its rate limit.</summary>
 public static class AiModule
 {
     /// <summary>Rate-limit policy for <c>POST /conversations/{id}/ask</c>: 20 questions per minute per user.</summary>

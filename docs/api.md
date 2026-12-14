@@ -33,30 +33,30 @@ Base path `/api/v1`. JSON in and out (UTF-8), except file upload (`multipart/for
 | 500 | `internal_error` | Unhandled error; no stack trace is returned |
 | 502 | `model_unavailable` | The model call failed (network, timeout, 5xx) after the SDK retries. Refusals are not errors: see `stopReason: "refused"` |
 
-A `staff` asking for another user's conversation gets **403 `forbidden`** (an integration test covers it; the suite has not been run yet). The conversation list only ever contains the caller's own, so nothing leaks through it.
+A `staff` asking for another user's conversation gets **403 `forbidden`** (an integration test covers it). The conversation list only ever contains the caller's own, so nothing leaks through it.
 
 ## Endpoints
 
-| Method and path | Role | Request | Response | Task |
-|---|---|---|---|---|
-| `GET /health` | public | — | `{ "status": "ok", "provider": "fake" \| "claude" }` | F3 |
-| `POST /auth/login` | public | `{ email, password }` | `{ accessToken, expiresAt, user: { id, name, email, role } }` | F3 |
-| `GET /me` | any | — | `{ id, name, email, role }` | F3 |
-| `GET /documents` | any | `?status=&q=` + pagination | page of `DocumentSummary` | T5 |
-| `POST /documents` | owner | multipart `file`, optional `title` | 202 `DocumentSummary` with `status: "processing"` | T5 |
-| `GET /documents/{id}` | any | — | `DocumentDetail` | T5 |
-| `GET /documents/{id}/chunks` | any | pagination | page of `Chunk` | T5 |
-| `GET /chunks/{id}` | any | — | `Chunk` (used by the citation side panel) | T5 |
-| `DELETE /documents/{id}` | owner | — | 204. Citations already stored keep their quoted text | T5 |
-| `POST /conversations` | any | `{ title? }` | 201 `Conversation` | T7 |
-| `GET /conversations` | any | pagination | page of the caller's `Conversation` | T7 |
-| `GET /conversations/{id}` | owner of the conversation | — | `Conversation` with `messages` (each with `citations`) | T7 |
-| `DELETE /conversations/{id}` | owner of the conversation | — | 204 | T7 |
-| `POST /conversations/{id}/ask` | owner of the conversation | `{ question }` (1–1 000 chars) | `text/event-stream` (below) | T7 |
-| `GET /usage/summary` | owner | `?from=&to=` (default last 30 days) | `UsageSummary` | T8 |
-| `GET /usage/requests` | owner | pagination, `?from=&to=` | page of `UsageRecord` | T8 |
-| `GET /evaluation/runs` | owner | — | list of `EvaluationRun` | T8 |
-| `GET /evaluation/runs/{id}` | owner | — | `EvaluationRun` with `results` | T8 |
+| Method and path | Role | Request | Response |
+|---|---|---|---|
+| `GET /health` | public | — | `{ "status": "ok", "provider": "fake" \| "claude" }` |
+| `POST /auth/login` | public | `{ email, password }` | `{ accessToken, expiresAt, user: { id, name, email, role } }` |
+| `GET /me` | any | — | `{ id, name, email, role }` |
+| `GET /documents` | any | `?status=&q=` + pagination | page of `DocumentSummary` |
+| `POST /documents` | owner | multipart `file`, optional `title` | 202 `DocumentSummary` with `status: "processing"` |
+| `GET /documents/{id}` | any | — | `DocumentDetail` |
+| `GET /documents/{id}/chunks` | any | pagination | page of `Chunk` |
+| `GET /chunks/{id}` | any | — | `Chunk` (used by the citation side panel) |
+| `DELETE /documents/{id}` | owner | — | 204. Citations already stored keep their quoted text |
+| `POST /conversations` | any | `{ title? }` | 201 `Conversation` |
+| `GET /conversations` | any | pagination | page of the caller's `Conversation` |
+| `GET /conversations/{id}` | owner of the conversation | — | `Conversation` with `messages` (each with `citations`) |
+| `DELETE /conversations/{id}` | owner of the conversation | — | 204 |
+| `POST /conversations/{id}/ask` | owner of the conversation | `{ question }` (1–1 000 chars) | `text/event-stream` (below) |
+| `GET /usage/summary` | owner | `?from=&to=` (default last 30 days) | `UsageSummary` |
+| `GET /usage/requests` | owner | pagination, `?from=&to=` | page of `UsageRecord` |
+| `GET /evaluation/runs` | owner | — | list of `EvaluationRun` |
+| `GET /evaluation/runs/{id}` | owner | — | `EvaluationRun` with `results` |
 
 Evaluation runs are created by the `Eval` console project, not by the API.
 
@@ -96,8 +96,8 @@ EvaluationRun    { id, provider, model, startedAt, finishedAt, questions, source
 
 | Interface | Implemented by | Used by |
 |---|---|---|
-| `IRetriever.SearchAsync(string question, int topK, CancellationToken)` → `IReadOnlyList<RetrievedChunk>` | T5 (`Bm25Retriever`) | T7 |
-| `IAnswerModel.StreamAsync(AnswerRequest, CancellationToken)` → `IAsyncEnumerable<AnswerEvent>` | T7 (`FakeAnswerModel`, `ClaudeAnswerModel`) | T7, `Eval` (T8) |
-| `IUsageRecorder.RecordAsync(UsageEntry, CancellationToken)` | T8 | T7 calls it once per answer |
-| `ICitationValidator.Validate(...)` | T10 | T7 |
-| `services.AddSearch()`, `AddAnswerModel()`, `AddUsage()`, `AddAiSafety()`; `app.MapDocuments()`, `MapChat()`, `MapUsage()` | each task in its own folder | `Program.cs` (orchestrator) |
+| `IRetriever.SearchAsync(string question, int topK, CancellationToken)` → `IReadOnlyList<RetrievedChunk>` | `Bm25Retriever` | `AskQuestion` |
+| `IAnswerModel.StreamAsync(AnswerRequest, CancellationToken)` → `IAsyncEnumerable<AnswerEvent>` | `FakeAnswerModel`, `ClaudeAnswerModel` | `AskQuestionAnswerer`, `Eval` |
+| `IUsageRecorder.RecordAsync(UsageEntry, CancellationToken)` | `RecordUsage` | `AskQuestion`, once per answer |
+| `ICitationValidator.Validate(...)` | `QuoteCitationValidator` | `AskQuestionAnswerer` |
+| `services.AddSearch()`, `AddAnswerModel()`, `AddUsage()`, `AddAiSafety()`; `app.MapDocuments()`, `MapChat()`, `MapUsage()` | each feature folder | `Program.cs` |

@@ -14,3 +14,6 @@ dist/
 .env
 .env.*
 *.log
+
+# Python
+__pycache__/

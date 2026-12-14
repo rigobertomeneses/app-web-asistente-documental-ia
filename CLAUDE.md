@@ -23,7 +23,7 @@ code, identifiers and these docs are in English.
 | Format / lint | `dotnet format --verify-no-changes` | `npm run lint` (`oxlint src`) |
 | Build / types | `dotnet build -warnaserror` | `npm run typecheck` (`vue-tsc -b`) |
 | Tests | `dotnet test` | `npm run test` (Vitest) |
-| Everything (before a push) | build, format and tests above | `npm run check` (lint, types, tests, build) |
+| Everything (before a push) | `python scripts/check.py` from the repository root: API build, format and tests, then the panel's `npm run check` | |
 | Evaluation | `dotnet run --project src/Eval -- --provider fake` (see `/evaluate`) | — |
 | New migration | `dotnet ef migrations add <Name> -p src/Api -s src/Api -o Data/Migrations` | — |
 
@@ -100,5 +100,8 @@ Reviewers in [`.claude/agents/`](.claude/agents/) are read-only: they report, th
 Skills in [`.claude/skills/`](.claude/skills/): `plan` (plan before code), `ask-questions`, `document`,
 `progress-report`, `evaluate` (run the evaluation set and read the result).
 
-`.claude/settings.json` denies reading `.env` files and asks before a push. There are no hooks: nothing runs on your
-machine because you cloned this repository.
+`.claude/settings.json` denies reading `.env` files, asks before a push, and runs one hook,
+[`.claude/hooks/guard.py`](.claude/hooks/guard.py), before shell and file tools: it denies force-pushes to `main`,
+staging or reading secrets and SQL aimed at a database outside `asistente_documental*`, and asks before a paid
+evaluation, a dropped database or a package publish. It needs Python on the PATH; if it breaks it lets the call
+through. Tests: `python -m unittest discover -s .claude/hooks/tests`.

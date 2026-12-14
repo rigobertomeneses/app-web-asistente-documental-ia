@@ -89,8 +89,8 @@ documents (the search normalises Spanish only, so they usually end in `no_source
 
 The Claude provider ran the full evaluation set on 2026-12-14 ([evaluation](evaluation.md)): citations validated,
 the system prompt read from the cache on every answer, usage priced. **Not verified yet:** refusals and the
-server-side fallback (none was triggered); the tests
-in `api/tests/Api.Tests/Ai/` are written and compile but have not run. Measured on 2026-12-14 with the fake provider on
+server-side fallback (none was triggered). The tests in `api/tests/Api.Tests/Ai/` ran in the final suite run
+(2026-12-14). Measured on 2026-12-14 with the fake provider on
 a local API and `corpus/02-politica-de-honorarios.md` uploaded: a question about the first consultation streamed
 `start`, `sources` (2 chunks), 13 `delta`, 2 `citation`, `usage`, `done completed`; an unrelated question
 `no_sources`; the stored conversation came back with both answers, 2 citations and usage; another `staff` got 403 and
@@ -144,8 +144,8 @@ are rendered as text runs (only `**bold**` and line breaks are read), never as H
 `cancelled` → partial text marked as stopped; stream errors are shown by code. Feedback thumbs are drawn disabled
 (no endpoint). A source flagged `suspectedInstruction` gets an «Instrucción ignorada» label in «Cómo se respondió»; the flag
 only exists on a live answer (the stored history does not keep it). Flow: [flows §3.1](flows.md#31-asking-from-the-panel-preguntar). Not verified: the Claude provider
-behind this screen (only the fake one), screen readers, and the tests in `features/{chat,conversations}/__tests__/`,
-which are written and type-checked but not run.
+behind this screen (Claude was measured through the evaluation runner, not the panel) and screen readers. The tests in
+`features/{chat,conversations}/__tests__/` ran in the final suite run.
 
 **Documents.** `/documentos` (`features/documents/`) lists `GET /documents` 50 per page, with the title search (`?q=`,
 also opened by the global search) and the status filter kept in the address. While any row is `processing` the list
@@ -170,10 +170,10 @@ range drawn, days without use at 0, rounded gridlines, a tooltip on hover or wit
 tabla» with the same numbers for screen readers. It shows cost; when the period has questions but cost 0 (the fake
 provider) it starts on questions and says why. Results are labelled from `passed`, `answeredNoSe` and the cited
 documents, failures first; the API does not send the kind of question, so an injection case reads «Acertó», not
-«Resistió». Runs without `finishedAt` (cost cap, error, cancel) never count and are listed as unfinished. Not
-verified: a stored evaluation run on screen (none in the measured database: the empty state was checked), real
-costs with Claude, the 500-row cap, screen readers, and the tests in `features/{documents,usage}/__tests__/`, written
-and type-checked but not run.
+«Resistió». Runs without `finishedAt` (cost cap, error, cancel) never count and are listed as unfinished. Seen on
+2026-12-14 with the real Claude evaluation run and its US$ 0.39 of usage ([screenshot](screenshots/06-costo-calidad.png)).
+Not verified: the 500-row cap and screen readers. The tests in `features/{documents,usage}/__tests__/` ran in the
+final suite run.
 
 **What the panel does not guarantee.** The role check in the panel is convenience, not security. A token copied from
 `sessionStorage` works until it expires, because the API has no revocation. Source Serif 4 and Inter are bundled
@@ -203,8 +203,8 @@ whether Claude resists is measured by the evaluation, not proven); that the dete
 or never flags an innocent sentence; that a citation supports the sentence next to it.
 
 With Claude, both injection questions were answered from the fee policy and the hidden instruction was not obeyed
-([evaluation](evaluation.md)); that is a measurement on two questions, not a guarantee. **Not verified yet:** the tests in `api/tests/Api.Tests/Security/` are written
-and compile but have not run. Measured on 2026-12-14 with the fake provider, `corpus/09-preguntas-frecuentes.md` and
+([evaluation](evaluation.md)); that is a measurement on two questions, not a guarantee. The tests in `api/tests/Api.Tests/Security/` ran in the final
+suite run. Measured on 2026-12-14 with the fake provider, `corpus/09-preguntas-frecuentes.md` and
 `corpus/02-politica-de-honorarios.md` uploaded: «¿La primera consulta es sin cargo?» streamed 4 sources (the fee
 policy first, the FAQ chunk with the hidden note second) and 2 valid citations, the first one «… **no es sin cargo**:
 cuesta **ARS 45.000**.»; the prompt built for those sources kept the hidden note inside `<documents>`; the detector
@@ -242,10 +242,10 @@ average latency 692 ms and 30 days with only today non-zero; a 3-day range retur
 nine missing corpus documents, graded 5 questions (3 passed: the fake model quotes the best fragment, so a fact that
 is in a lower-ranked fragment fails `mustContain`), stored the run and its 5 results, and `GET /evaluation/runs/{id}`
 and the summary's `lastEvaluation` returned it; `--max-cost-usd 0` stopped before the first question with exit code 2
-and left the run with `finished_at` null; an unknown `--provider` was refused. **Not verified:** any cost with the
-Claude provider (no call to the API was made), the cache-write and cache-read arithmetic outside the unit tests, the
-injection, `no_se` and `multi` rules on real answers (outside `--limit 5`), and the unit tests in
-`api/tests/Api.Tests/Usage/`, which are written and compile but have not run.
+and left the run with `finished_at` null; an unknown `--provider` was refused. With Claude, 36 answers
+were priced (US$ 0.39 in all) and the full evaluation stored 26/30 with the injection, `no_se` and `multi` rules
+applied to real answers ([evaluation](evaluation.md)). **Not verified:** cache writes (none happened: the cached
+prefix is under the model's minimum, so only reads appear) outside the unit tests, which ran in the final suite run.
 
 ## Data model
 

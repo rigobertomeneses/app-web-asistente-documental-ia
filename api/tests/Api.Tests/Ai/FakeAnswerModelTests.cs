@@ -69,7 +69,8 @@ public sealed class FakeAnswerModelTests
         var b = await RunAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(a, b);
-        Assert.StartsWith("According to the documents:", ((AnswerDelta)a[0]).Text, StringComparison.Ordinal);
+        var text = string.Concat(a.OfType<AnswerDelta>().Select(d => d.Text));
+        Assert.StartsWith("According to the documents:", text, StringComparison.Ordinal);
     }
 
     [Fact]

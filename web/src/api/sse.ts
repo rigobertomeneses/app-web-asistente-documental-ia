@@ -16,15 +16,20 @@ export class SseParser {
   private event = ''
   private data: string[] = []
   private id: string | undefined
+  /** The previous chunk ended in \r: a \n at the start of the next one belongs to that line break. */
+  private pendingCr = false
 
   push(text: string): SseMessage[] {
+    if (this.pendingCr && text.startsWith('\n')) text = text.slice(1)
+    this.pendingCr = false
     this.buffer += text
     const out: SseMessage[] = []
-    // A trailing \r may be the first half of \r\n: keep it until the next chunk.
+    // A \r ends the line at once (so the event is not delayed); if it was half of a \r\n split across chunks,
+    // the \n is dropped when it arrives.
     for (;;) {
       const match = /\r\n|\r|\n/.exec(this.buffer)
       if (!match) break
-      if (match[0] === '\r' && match.index === this.buffer.length - 1) break
+      if (match[0] === '\r' && match.index === this.buffer.length - 1) this.pendingCr = true
       const line = this.buffer.slice(0, match.index)
       this.buffer = this.buffer.slice(match.index + match[0].length)
       const message = this.line(line)

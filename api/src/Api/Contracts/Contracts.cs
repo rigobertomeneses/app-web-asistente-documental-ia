@@ -1,7 +1,7 @@
 namespace Asistente.Api.Contracts;
 
-// Shared server interfaces (docs/api.md, "Shared server interfaces"). F3 declares them; each task implements its own.
-// Changing a shape here is a contract change: only the orchestrator does it.
+// Shared server interfaces (docs/api.md, "Shared server interfaces"). Each feature folder implements its own.
+// Changing a shape here is a contract change: update docs/api.md first.
 
 /// <summary>A fragment found by the search, with its relevance score for this query only.</summary>
 public sealed record RetrievedChunk(

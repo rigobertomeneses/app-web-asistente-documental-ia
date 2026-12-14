@@ -6,7 +6,7 @@ namespace Asistente.Api.Data;
 
 /// <summary>
 /// The only DbContext. Tables and columns are snake_case; the collation is fixed in the model so behaviour does not
-/// depend on the server default (docs/database.md). Only the orchestrator adds migrations.
+/// depend on the server default (docs/database.md). Migrations are added one at a time, with dotnet-ef.
 /// </summary>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {

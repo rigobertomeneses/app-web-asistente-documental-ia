@@ -1,6 +1,6 @@
 # 0008. Local checks instead of a hosted pipeline
 
-- Status: accepted (lint, type, build and format checks run locally; test suites written, not run yet)
+- Status: accepted (`python scripts/check.py` runs every check in one command; run before the first push)
 - Date: 2026-12-14
 
 ## Context

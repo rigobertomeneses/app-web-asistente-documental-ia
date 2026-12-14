@@ -1,6 +1,6 @@
 # 0007. SQL Server, a declared collation, and a guard on database names
 
-- Status: accepted (design; guard not seen failing yet)
+- Status: accepted (implemented; the guard's test sees it refuse foreign and development names)
 - Date: 2026-12-14
 
 ## Context
@@ -14,15 +14,15 @@ one (`SQL_Latin1_General_CP850_CI_AS`), which another server would not share.
 
 - **Any SQL Server 2019 or later.** The default connection string points to the local default instance with integrated
   security; `ConnectionStrings__Default` replaces it for another server ([database](../database.md#where-it-runs)).
-- **Every database name starts with `asistente_documental`**: the development database, one per parallel worker while
-  building, and `asistente_documental_test` for the tests.
+- **Every database name starts with `asistente_documental`**: the development database, any extra development copies
+  (`asistente_documental_<suffix>`), and `asistente_documental_test` for the tests.
 - **The model declares its collation**, `Latin1_General_100_CI_AI` (case and accent insensitive), so titles, emails and
   filters compare the same way on any server. Search does not depend on it
   ([ADR 0001](0001-keyword-search-bm25-in-sql-server.md)).
 - **The test fixture refuses to create or drop a database whose name does not start with
   `asistente_documental_test`.** The check reads the name from the connection string actually in use, runs before any
   `EnsureCreated`, `EnsureDeleted` or `Migrate`, and throws with the offending name.
-- Migrations are written by one hand only (the orchestrator), because EF keeps a single model snapshot file.
+- Migrations are added one at a time, never in parallel branches, because EF keeps a single model snapshot file.
 
 ## Consequences
 

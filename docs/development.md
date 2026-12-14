@@ -81,6 +81,8 @@ Exit codes: 0 finished, 1 error (bad option, missing file, no database or owner)
 | Panel types | `cd web && npm run typecheck` |
 | Panel tests | `cd web && npm run test` |
 | Panel, all of the above and the build | `cd web && npm run check` |
+| **Everything, in one command** | `python scripts/check.py` (`--api-only`, `--web-only`) |
+| The Claude Code guard hook | `python -m unittest discover -s .claude/hooks/tests` |
 
 There is no hosted CI ([ADR 0008](decisions/0008-local-checks-instead-of-hosted-ci.md)): these run locally before a
 push.
@@ -89,8 +91,9 @@ push.
 
 ```bash
 cd api
-dotnet test                                    # unit and integration tests
-dotnet test --filter "FullyQualifiedName!~Integration"   # only the ones that need no database
+dotnet test --solution Asistente.slnx                      # unit and integration tests
+dotnet test --solution Asistente.slnx --filter-not-namespace Asistente.Api.Tests.Integration   # no database needed
+dotnet test --solution Asistente.slnx --filter-method "*FakeAnswerModelTests*"                # one class
 ```
 
 - **Unit tests** (`Search/`, `Ai/`, `Security/`, `Usage/`, `Infrastructure/`) need nothing running.
@@ -107,6 +110,13 @@ dotnet test --filter "FullyQualifiedName!~Integration"   # only the ones that ne
   ([ADR 0007](decisions/0007-sql-server-with-a-database-name-guard.md)); the check runs again on the connection the
   API really uses, and `TestDatabaseGuardTests` shows it rejecting those names without a server.
 - Tests never call the Claude API: the provider is replaced by the fake one even if `Ai__Provider` is set.
+- `api/global.json` selects Microsoft.Testing.Platform: the .NET 10 SDK no longer runs xUnit v3 through VSTest, so
+  `dotnet test` takes `--solution` and the xUnit filter options (`--filter-method`, `--filter-class`, ...).
+- **Last full run (2026-12-14, Windows, SQL Server 2019, local):** API 176 tests, 175 passed; panel 79 tests, 78
+  passed. The two failures were fixed (a test that read only the first streamed piece of the fake answer, and the SSE
+  parser holding back an event whose blank line ended in a lone `\r`) and their classes were run again, green. Two
+  tests added afterwards (an expired JWT is rejected, a valid one with the same claims is not) were run on their own,
+  green. The guard hook's 8 tests: green.
 
 ## Migrations
 

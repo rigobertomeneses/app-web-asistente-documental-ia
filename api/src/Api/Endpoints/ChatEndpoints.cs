@@ -6,7 +6,7 @@ using Asistente.Api.UseCases;
 
 namespace Asistente.Api.Endpoints;
 
-/// <summary>Conversations and the answer stream (docs/api.md, T7). Every route needs a signed-in user.</summary>
+/// <summary>Conversations and the answer stream (docs/api.md). Every route needs a signed-in user.</summary>
 public static class ChatEndpoints
 {
     public static IEndpointRouteBuilder MapChat(this IEndpointRouteBuilder api)

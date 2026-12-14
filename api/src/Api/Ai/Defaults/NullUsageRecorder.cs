@@ -5,7 +5,7 @@ using Asistente.Api.Data.Entities;
 namespace Asistente.Api.Ai.Defaults;
 
 /// <summary>
-/// Provisional recorder (T7) until T8 registers the priced one: it stores the usage row with cost 0 so the
+/// Default recorder until <c>AddUsage</c> registers the priced one: it stores the usage row with cost 0 so the
 /// conversation history shows tokens and latency. <c>AddUsage</c> runs after <c>AddAnswerModel</c> and wins.
 /// </summary>
 public sealed class NullUsageRecorder(AppDbContext db, TimeProvider clock) : IUsageRecorder
