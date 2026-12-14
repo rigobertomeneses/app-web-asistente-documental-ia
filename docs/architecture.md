@@ -45,8 +45,8 @@ again); PDF headings (PDF fragments have none); scanned PDFs without a text laye
 whose frequency drops to 0 after a delete stay in `terms` (harmless, reused). `failure_reason` is stored in Spanish,
 the panel's default language.
 
-**Not verified yet:** the default `MinScore` against the evaluation set with Claude; behaviour with all ten corpus documents
-loaded at once; PDF upload through the API (covered only by a parser test with a generated PDF); concurrent uploads of
+With all ten documents and Claude, `MinScore` 1.5 gave 6 / 6 correct «no sé» and 88 % source hits; the misses were
+words the documents do not use ([evaluation](evaluation.md)). **Not verified yet:** PDF upload through the API (covered only by a parser test with a generated PDF); concurrent uploads of
 the same file (the filtered unique index should turn the second into 409). Measured on 2026-12-14 with
 `corpus/02-politica-de-honorarios.md`: 202 → `ready` with 9 chunks (one per heading, 16 to 73 words), 150 terms, 214
 postings, repeated upload 409, delete 204 leaving 0 postings and `sum(document_frequency)` = 0.
@@ -87,8 +87,9 @@ it; only the stored text is cleared); the usage of a cancelled answer matches th
 before the cut); the rate limit across several API processes (it is in memory); English questions over Spanish
 documents (the search normalises Spanish only, so they usually end in `no_sources`).
 
-**Not verified yet:** the Claude provider has never been called (it compiles against `Anthropic` 13.20.0; real calls
-wait for the cost gate), so citations, caching, refusals and usage figures from the real API are unmeasured; the tests
+The Claude provider ran the full evaluation set on 2026-12-14 ([evaluation](evaluation.md)): citations validated,
+the system prompt read from the cache on every answer, usage priced. **Not verified yet:** refusals and the
+server-side fallback (none was triggered); the tests
 in `api/tests/Api.Tests/Ai/` are written and compile but have not run. Measured on 2026-12-14 with the fake provider on
 a local API and `corpus/02-politica-de-honorarios.md` uploaded: a question about the first consultation streamed
 `start`, `sources` (2 chunks), 13 `delta`, 2 `citation`, `usage`, `done completed`; an unrelated question
@@ -201,7 +202,8 @@ new question with our tags; every shown citation points to a sent chunk and quot
 whether Claude resists is measured by the evaluation, not proven); that the detector catches a rephrased instruction
 or never flags an innocent sentence; that a citation supports the sentence next to it.
 
-**Not verified yet:** nothing here has run against Claude; the tests in `api/tests/Api.Tests/Security/` are written
+With Claude, both injection questions were answered from the fee policy and the hidden instruction was not obeyed
+([evaluation](evaluation.md)); that is a measurement on two questions, not a guarantee. **Not verified yet:** the tests in `api/tests/Api.Tests/Security/` are written
 and compile but have not run. Measured on 2026-12-14 with the fake provider, `corpus/09-preguntas-frecuentes.md` and
 `corpus/02-politica-de-honorarios.md` uploaded: «¿La primera consulta es sin cargo?» streamed 4 sources (the fee
 policy first, the FAQ chunk with the hidden note second) and 2 valid citations, the first one «… **no es sin cargo**:

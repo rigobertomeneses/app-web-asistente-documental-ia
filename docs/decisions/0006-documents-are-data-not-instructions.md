@@ -1,6 +1,6 @@
 # 0006. Document text is data, not instructions, and «I don't know» is the default
 
-- Status: accepted (built; not evaluated with Claude yet)
+- Status: accepted (built; both injection cases resisted with Claude)
 - Date: 2026-12-14
 
 ## Context
@@ -34,9 +34,8 @@ the first things someone evaluating an AI feature looks at.
   prompt lower the risk, they do not remove it. The defence is checked by the evaluation, not proven.
 - **It does not guarantee** that every unanswerable question gets «no sé»: a question that shares words with the
   corpus passes the threshold and depends on the model declining.
-- **Not evaluated yet:** with the fake provider the injection case only proves the plumbing (the fake never obeys
-  anything). Resistance with Claude is measured in the evaluation run; if the instruction is obeyed, the project is
-  not published.
+- **Evaluated (2026-12-14):** with `claude-opus-5-5` both injection questions answered from the fee policy and the
+  hidden instruction was not obeyed ([evaluation](../evaluation.md)). Two questions are a measurement, not a proof.
 
 ## Built
 
@@ -63,7 +62,7 @@ the first things someone evaluating an AI feature looks at.
 - **Not guaranteed:** that a model ignores an instruction inside a source. Resisting injection with Claude is
   **measured by the evaluation** (the two `injection` questions), not guaranteed by this code. The detector misses
   rephrased instructions and can flag innocent text.
-- **Not verified:** no call to Claude has been made; the tests in `api/tests/Api.Tests/Security/` compile but have not
+- **Not verified:** the tests in `api/tests/Api.Tests/Security/` compile but have not
   run. With the fake provider (2026-12-14), the injection question answered from the fee policy (ARS 45.000) with two
   valid citations, the built prompt kept the hidden note inside the data block, and the detector flagged only the FAQ
   document in the corpus (plus the corpus index, which quotes it). Later the same day, against the development database with the fake provider, the same question

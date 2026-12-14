@@ -1,6 +1,6 @@
 # 0003. Citations come from the API, and each one must point to a fragment we sent
 
-- Status: accepted (SDK support verified against `Anthropic` 13.20.0 by compiling; no real call yet)
+- Status: accepted (verified with real calls to `claude-opus-5-5` through `Anthropic` 13.20.0; refusals not seen yet)
 - Date: 2026-12-14
 
 ## Context

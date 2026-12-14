@@ -1,6 +1,6 @@
 # 0005. Model choice, cost from configured prices, and a cached system prompt
 
-- Status: accepted (cost calculation built and checked with the fake provider; real cost not measured yet)
+- Status: accepted (real cost measured in the evaluation: about US$ 0.01 per answer)
 - Date: 2026-12-14
 
 ## Context
@@ -35,9 +35,10 @@ person paying for the key decides. Prices change over time and must not require 
 
 - The cost panel reads stored figures; changing prices affects new records only, which is the honest behaviour.
 - The fake provider records cost `0`, so the panel works without a key but shows no real money.
-- **Not measured yet:** the real cost per question, the latency, and how much the cache saves. A system prompt may be
-  shorter than the minimum the API caches, in which case caching does nothing; that is checked with the first real
-  calls. All of it is measured in the evaluation run (`api/src/Eval`).
+- **Measured (2026-12-14, [evaluation](../evaluation.md)):** US$ 0.30 for 30 questions, 2.7 s average latency, and the
+  1,220-token system prompt read from the cache on every answer. The first calls exposed a bug: the SDK prints the
+  model name with JSON quotes, so it missed the price table and was stored at US$ 0; fixed, and the evaluation runner
+  now stops when a paid answer is priced at 0.
 - **It does not guarantee** an exact bill: the stored cost is an estimate from configured prices, not the invoice.
   Prices for the 1-hour cache, fast mode, batch discounts or other platforms (Bedrock, Vertex) are not modelled.
 - **Verified (2026-12-14, fake provider):** the priced recorder replaces the provisional one, every answer stores one

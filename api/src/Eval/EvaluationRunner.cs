@@ -19,7 +19,7 @@ internal enum RunEnd
 }
 
 /// <summary>One graded question, for the console table.</summary>
-internal sealed record QuestionLine(EvaluationQuestion Question, EvaluationGrade Grade, IReadOnlyList<string> Cited, decimal CostUsd, string StopReason);
+internal sealed record QuestionLine(EvaluationQuestion Question, EvaluationGrade Grade, IReadOnlyList<string> Cited, decimal CostUsd, string StopReason, bool Unpriced = false);
 
 /// <summary>
 /// Runs the question set through the same <see cref="AskQuestion"/> use case the API uses (search, answer model,
@@ -110,6 +110,14 @@ internal sealed class EvaluationRunner(IServiceProvider services, EvalOptions op
             }
             lines.Add(line);
             spent += line.CostUsd;
+            if (line.Unpriced)
+            {
+                // A paid answer recorded at US$ 0 means the price table did not match the model: the cap would not
+                // protect anything, so the run stops here.
+                end = RunEnd.Error;
+                reason = "Stopped after " + question.Id + ": the answer used tokens but was priced at 0 (check Pricing and the model name).";
+                break;
+            }
         }
 
         await FinishAsync(runId, lines, end == RunEnd.Finished).ConfigureAwait(false);
@@ -152,7 +160,10 @@ internal sealed class EvaluationRunner(IServiceProvider services, EvalOptions op
             Passed = grade.Passed,
         });
         await db.SaveChangesAsync(CancellationToken.None).ConfigureAwait(false);
-        return new QuestionLine(question, grade, cited, sink.Usage?.CostUsd ?? 0m, stopReason);
+        var usage = sink.Usage;
+        var unpriced = usage is not null && usage.CostUsd == 0m && usage.InputTokens + usage.OutputTokens > 0
+            && !string.Equals(scope.ServiceProvider.GetRequiredService<IAnswerModel>().Provider, PriceTable.FakeProvider, StringComparison.OrdinalIgnoreCase);
+        return new QuestionLine(question, grade, cited, usage?.CostUsd ?? 0m, stopReason, unpriced);
     }
 
     /// <summary>Stores totals. An unfinished run keeps <c>finished_at</c> null: the panel summary ignores it.</summary>

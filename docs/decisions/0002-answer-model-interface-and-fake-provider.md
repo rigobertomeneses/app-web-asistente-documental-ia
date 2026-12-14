@@ -1,6 +1,6 @@
 # 0002. The answer model behind an interface, with a fake provider by default
 
-- Status: accepted (implemented; the `claude` provider compiles but has not been called yet)
+- Status: accepted (implemented; the `claude` provider ran the evaluation set)
 - Date: 2026-12-14
 
 ## Context

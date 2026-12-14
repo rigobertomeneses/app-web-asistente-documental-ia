@@ -169,7 +169,7 @@ public sealed partial class ClaudeAnswerModel : IAnswerModel, IDisposable
     {
         if (streamEvent.TryPickStart(out var start))
         {
-            state.Model = start.Message.Model.ToString();
+            state.Model = ModelName(start.Message.Model.ToString());
             state.InputTokens = start.Message.Usage.InputTokens;
             state.CacheReadTokens = start.Message.Usage.CacheReadInputTokens ?? 0;
             state.CacheWriteTokens = start.Message.Usage.CacheCreationInputTokens ?? 0;
@@ -180,7 +180,7 @@ public sealed partial class ClaudeAnswerModel : IAnswerModel, IDisposable
             // A refusal answered by the fallback model arrives as a "fallback" block; what follows comes from `to`.
             if (blockStart.ContentBlock.TryPickBetaFallback(out var fallback))
             {
-                state.Model = fallback.To.Model.ToString();
+                state.Model = ModelName(fallback.To.Model.ToString());
             }
         }
         else if (streamEvent.TryPickContentBlockDelta(out var blockDelta))
@@ -211,6 +211,12 @@ public sealed partial class ClaudeAnswerModel : IAnswerModel, IDisposable
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Claude call failed ({ExceptionType}); answering model_unavailable")]
     private static partial void LogModelFailure(ILogger logger, string exceptionType, Exception exception);
+
+    /// <summary>
+    /// The SDK's model value prints as JSON (<c>"claude-opus-5-5"</c>, quotes included). Without trimming, the name
+    /// would not match the price table and every answer would be recorded as costing 0.
+    /// </summary>
+    internal static string ModelName(string raw) => raw.Trim().Trim('"');
 
     private sealed class StreamState(string model)
     {

@@ -9,6 +9,7 @@ What each document covers and who it is for. The project overview and how to try
 | [api.md](api.md) | The contract: endpoints, roles, request and response shapes, error codes and the events of the answer stream | Build a client, or change an endpoint (this file changes first) |
 | [database.md](database.md) | Tables, relations, indexes, the BM25 inverted index and the development seed data | Touch the data model, a migration or a query |
 | [flows.md](flows.md) | Step by step: sign-in, uploading a document, asking a question, the cost panel and the evaluation run | Want to know what happens, in order, in each path a person takes |
+| [evaluation.md](evaluation.md) | The measured quality and cost with Claude, the failures and why, and what was not verified | Want the numbers behind «cites its sources» before trusting it |
 | [development.md](development.md) | Requirements, running it locally, every configuration key, the evaluation runner's options and the checks | Run it, configure it or check a change before a push |
 | [decisions/](decisions/README.md) | Architecture decision records: context, decision, consequences and discarded alternatives | Ask «why is it done this way?» before changing it |
 | [design/](design/README.md) | The panel's sketches, drawn before the code, and its visual identity | Change how a screen looks |
