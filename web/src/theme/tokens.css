@@ -1,0 +1,73 @@
+/* Folio identity tokens (docs/design/folio.css). Ink indigo + highlighter amber + cool paper. */
+:root {
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-2: #f8f9fc;
+  --border: #e2e5ef;
+  --text: #1b2240;
+  --muted: #5e6583;
+  --faint: #8b91ab;
+  --primary: #3c4bc5;
+  --primary-ink: #ffffff;
+  --primary-soft: #eceefc;
+  --mark: #ffd45c;
+  --mark-soft: #fff1c2;
+  --ok: #1e7f55;
+  --ok-soft: #e3f4ec;
+  --warn: #a3640f;
+  --warn-soft: #fcf0dc;
+  --bad: #b93a33;
+  --bad-soft: #fbe7e5;
+  --shadow: 0 1px 2px rgba(27, 34, 64, 0.06), 0 4px 16px rgba(27, 34, 64, 0.06);
+  --radius: 10px;
+
+  /* Top bar and sign-in paper */
+  --nav-bg: #1b2240;
+  --nav-border: transparent;
+  --nav-text: #c9cde6;
+  --nav-muted: #aeb4d6;
+  --nav-strong: #ffffff;
+  --nav-tab-mark: #ffd45c;
+  --paper: #ffffff;
+  --paper-line: #dce0ee;
+  --paper-ghost: #e6e8f1;
+  --paper-margin: #f2b8b8;
+  --paper-fold: #e2e5f0;
+  --paper-shadow: 0 18px 40px rgba(27, 34, 64, 0.12);
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e1222;
+  --surface: #161b30;
+  --surface-2: #1b2139;
+  --border: #283050;
+  --text: #e8eaf4;
+  --muted: #a3a9c4;
+  --faint: #7a81a0;
+  --primary: #8e99ff;
+  --primary-ink: #0e1222;
+  --primary-soft: #232a4d;
+  --mark: #f2c443;
+  --mark-soft: rgba(242, 196, 67, 0.18);
+  --ok: #5cc795;
+  --ok-soft: rgba(92, 199, 149, 0.14);
+  --warn: #e2a84c;
+  --warn-soft: rgba(226, 168, 76, 0.14);
+  --bad: #f08079;
+  --bad-soft: rgba(240, 128, 121, 0.14);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+
+  --nav-bg: #070a16;
+  --nav-border: #283050;
+  --nav-tab-mark: #f2c443;
+  --paper: #161b30;
+  --paper-line: #1d2440;
+  --paper-ghost: #283050;
+  --paper-margin: rgba(240, 128, 121, 0.35);
+  --paper-fold: #283050;
+  --paper-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}

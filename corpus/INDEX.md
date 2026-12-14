@@ -1,7 +1,7 @@
 # Corpus de Estudio Ficticio — índice
 
 Documentos internos **inventados** de «Estudio Ficticio», un estudio contable ficticio de Argentina. Sirven para cargar
-el asistente y para armar el juego de evaluación (T3). Todo es ficticio: sin personas, CUIT, teléfonos, direcciones
+el asistente y para armar el juego de evaluación. Todo es ficticio: sin personas, CUIT, teléfonos, direcciones
 ni clientes reales; los correos usan `example.com`; los plazos y montos son internos del estudio, no normativa.
 
 Reglas para quien arma las preguntas:

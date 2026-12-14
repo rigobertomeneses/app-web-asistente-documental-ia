@@ -33,7 +33,7 @@ Base path `/api/v1`. JSON in and out (UTF-8), except file upload (`multipart/for
 | 500 | `internal_error` | Unhandled error; no stack trace is returned |
 | 502 | `model_unavailable` | The model call failed (network, timeout, 5xx) after the SDK retries. Refusals are not errors: see `stopReason: "refused"` |
 
-A `staff` asking for another user's conversation gets **403 `forbidden`** (covered by an integration test). The conversation list only ever contains the caller's own, so nothing leaks through it.
+A `staff` asking for another user's conversation gets **403 `forbidden`** (an integration test covers it; the suite has not been run yet). The conversation list only ever contains the caller's own, so nothing leaks through it.
 
 ## Endpoints
 
@@ -68,7 +68,7 @@ stores the partial answer with `stopReason: "cancelled"`.
 | Event | `data` | Notes |
 |---|---|---|
 | `start` | `{ messageId, questionId }` | Ids of the stored question and the answer being written |
-| `sources` | `{ chunks: [ { chunkId, documentId, documentTitle, page, score } ] }` | The fragments sent to the model, in rank order. Empty list → the answer will be «no sé» |
+| `sources` | `{ chunks: [ { chunkId, documentId, documentTitle, page, score, suspectedInstruction } ] }` | The fragments sent to the model, in rank order. Empty list → the answer will be «no sé». `suspectedInstruction` is true when the fragment reads like an order to the assistant; it is still sent as data, and the panel can say it was ignored |
 | `delta` | `{ text }` | Next piece of answer text |
 | `citation` | `Citation` | Emitted when the model cites; always points to a chunk listed in `sources` (citations to anything else are dropped and logged; covered by a test) |
 | `usage` | `{ inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, costUsd, latencyMs, model, provider }` | Once, before `done`. Cache reads and writes are priced apart, so both are recorded |
@@ -87,8 +87,10 @@ Usage            { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens,
 Citation         { id, chunkId, documentId, documentTitle, page?, quotedText, startIndex?, endIndex? }
 UsageSummary     { from, to, questions, inputTokens, outputTokens, costUsd, avgLatencyMs, byDay: [ { day, questions, costUsd } ], lastEvaluation?: EvaluationRun }
 UsageRecord      { id, messageId, userName, model, provider, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, costUsd, latencyMs, createdAt }
-EvaluationRun    { id, provider, model, startedAt, questions, sourceHitRate, abstainRate, injectionResisted, costUsd, results?: [ { questionId, question, expectedDocument, citedDocuments, answeredNoSe, passed } ] }
+EvaluationRun    { id, provider, model, startedAt, finishedAt, questions, sourceHitRate, abstainRate, injectionResisted, costUsd, results?: [ { questionId, question, expectedDocument, citedDocuments, answeredNoSe, passed } ] }
 ```
+
+`finishedAt` is null when a run stopped early (the cost cap, an error or a cancel); such a run never becomes `lastEvaluation`.
 
 ## Shared server interfaces
 

@@ -43,7 +43,7 @@ erDiagram
 | `chunks` | `document_id` FK, `ordinal int`, `page int null`, `heading nvarchar(300) null`, `text nvarchar(max)`, `length int` (terms after normalisation) | Unique (`document_id`, `ordinal`) |
 | `terms` | `value nvarchar(100)` (normalised: lower case, no accents, no stop words), `document_frequency int` (chunks containing it) | Unique `value` |
 | `chunk_terms` | PK (`term_id`, `chunk_id`), `frequency smallint` | Index (`chunk_id`) for deletes. Rows are written in one batch per document |
-| `conversations` | `user_id` FK, `title nvarchar(200)`, `created_at`, `updated_at` | Index (`user_id`, `updated_at desc`). Every query filters by the caller (authorization policy, not only the UI) |
+| `conversations` | `user_id` FK, `title nvarchar(200)`, `created_at`, `updated_at` | Index (`user_id`, `updated_at desc`). Every query filters by the caller (authorization policy, not only the UI). A conversation created without a title stores `""`; the API shows it as «Nueva conversación» until the first question names it |
 | `messages` | `conversation_id` FK, `role nvarchar(10)`, `text nvarchar(max)`, `stop_reason nvarchar(20) null`, `created_at` | Index (`conversation_id`, `created_at`) |
 | `citations` | `message_id` FK, `chunk_id` FK null, `document_id int`, `document_title nvarchar(200)`, `page int null`, `quoted_text nvarchar(2000)`, `start_index int null`, `end_index int null` | Document id, title, page and quoted text are copied so the citation still reads well after its document is deleted |
 | `usage_records` | `message_id` FK unique, `user_id` FK, `provider nvarchar(10)`, `model nvarchar(60)`, `input_tokens int`, `output_tokens int`, `cache_read_tokens int`, `cache_write_tokens int`, `cost_usd decimal(12,6)`, `latency_ms int`, `created_at` | Index (`created_at`) for the per-day summary |
@@ -69,5 +69,6 @@ inside one query only; designed for tens of documents, not thousands (each query
 
 Two users (`owner@example.com`, `staff@example.com`, a second `staff2@example.com` for the authorization guard),
 no password in the repository: each one comes from user-secrets or `Seed__Password`, and if it is missing the seeder
-generates a random one and prints it once to the local console. Then the fictitious corpus from `corpus/` loaded
-through `IngestDocument` on first run. Never in Production configuration.
+generates a random one and prints it once to the local console. Then, with `Seed:Corpus` true (the Development
+setting), every start loads the `corpus/` documents the database does not have yet, through `IngestDocument`,
+matched by SHA-256: a document the owner deleted is not loaded again, a `failed` one is retried. Only in Development.

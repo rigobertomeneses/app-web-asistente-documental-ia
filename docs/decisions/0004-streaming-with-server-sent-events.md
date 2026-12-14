@@ -1,6 +1,6 @@
 # 0004. Answers stream with server-sent events; closing the connection cancels
 
-- Status: accepted (design; not implemented yet)
+- Status: accepted (implemented; measured with the fake provider)
 - Date: 2026-12-14
 
 ## Context
@@ -25,9 +25,10 @@ the sources used, citations as they appear, and the usage of the answer.
 
 - One HTTP request per answer, no extra infrastructure (no WebSocket hub), works through ordinary proxies that do not
   buffer.
-- The event list is part of the contract: the panel (W3) and the API (W1, W2) build against it in parallel.
+- The event list is part of the contract: the panel and the API can be built against it independently.
 - **It does not guarantee** that a cancelled answer costs nothing: tokens already generated are billed, and how many
-  usage figures the provider reports for a cut stream is not verified yet (T7).
+  usage figures the provider reports for a cut stream is not verified yet: the API records what the stream reported
+  before the cut (input from its start, output from its last usage update), which can be lower than the bill.
 - **It does not guarantee** resuming: a dropped connection is a cancelled answer; there is no event id replay.
 - Proxies that buffer responses would turn the stream into one late block; development runs without one, and the
   development guide has to say so.

@@ -1,6 +1,6 @@
 # 0001. Keyword search with our own BM25 index in SQL Server tables
 
-- Status: accepted (design; not implemented yet)
+- Status: accepted (implemented; measured with one corpus document, threshold not yet tuned against the evaluation set)
 - Date: 2026-12-14
 
 ## Context
@@ -41,5 +41,5 @@ fictitious accounting firm with tens of short documents in Spanish.
 - **Embeddings from another provider plus vectors stored as JSON or binary:** a second paid key and a second vendor
   for a demo that has to run without any key; similarity would be computed in C# anyway.
 - **Lucene.NET:** a mature engine, but its index lives in files beside the database, which complicates resets,
-  tests and the database-per-worker setup.
+  tests and keeping several development databases side by side.
 - **`LIKE '%term%'` queries:** no ranking, so there is no honest threshold for «I don't know».

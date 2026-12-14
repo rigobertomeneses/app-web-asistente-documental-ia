@@ -1,6 +1,6 @@
 # 0008. Local checks instead of a hosted pipeline
 
-- Status: accepted (design; checks not written yet)
+- Status: accepted (lint, type, build and format checks run locally; test suites written, not run yet)
 - Date: 2026-12-14
 
 ## Context

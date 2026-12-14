@@ -1,6 +1,6 @@
 # 0002. The answer model behind an interface, with a fake provider by default
 
-- Status: accepted (design; not implemented yet)
+- Status: accepted (implemented; the `claude` provider compiles but has not been called yet)
 - Date: 2026-12-14
 
 ## Context
@@ -17,8 +17,8 @@ first project in the portfolio keeps one class per use case; this one follows th
   `AnswerEvent`s (text, citation, usage). Search hides behind `IRetriever`
   ([api](../api.md#shared-server-interfaces-f3-declares-them-tasks-implement-them)).
 - Two implementations, picked with **`Ai__Provider`**:
-  - `fake` (**default**): deterministic. It answers with a fixed sentence built from the best-ranked fragment and cites
-    that fragment, reports tokens estimated from the text length and cost `0`.
+  - `fake` (**default**): deterministic. It quotes the first sentence of the one or two best-ranked fragments, cites
+    each quote with its exact text, reports tokens estimated from the text length and cost `0`.
   - `claude`: the Anthropic API ([ADR 0003](0003-citations-from-the-api-not-from-text.md),
     [ADR 0005](0005-model-choice-cost-and-prompt-caching.md)). Needs a key from user-secrets or an environment
     variable; never from a file in the repository.
